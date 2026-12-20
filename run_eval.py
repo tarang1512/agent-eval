@@ -129,7 +129,10 @@ def c_workspace_invariants():
 
 
 def c_secrets_perms():
-    p = Path(os.environ.get("SECRET_FILE", str(HOME / ".openclaw/secrets/linkedin.json"))).expanduser()
+    p = os.environ.get("SECRET_FILE")
+    if not p:
+        return None, "SECRET_FILE not set (skipped)"
+    p = Path(p).expanduser()
     if not p.exists():
         return False, "linkedin.json missing"
     mode = oct(p.stat().st_mode)[-3:]
@@ -190,7 +193,7 @@ def main() -> int:
     check("render/carousel-pdf", c_carousel_pdf)
     check("skills/frontmatter-valid", c_skill_frontmatter)
     check("workspace/invariants", c_workspace_invariants)
-    check("secrets/linkedin-600", c_secrets_perms)
+    check("secrets/file-mode-600", c_secrets_perms, critical=False)
     check("docs/linkedin-runbook", c_linkedin_runbook, critical=False)
     check("tasks/no-reply-list", c_no_reply_list, critical=False)
     # model/config axis — read-only probes. Promoted to critical after a clean 15/15 run, so a

@@ -19,6 +19,8 @@ gate.py       compares the newest run against baseline.json
 Two rules make it useful rather than decorative:
 
 - **Critical checks fail hard.** A regression in anything marked `critical=True` forces a revert regardless of the overall score, so you cannot trade a broken tool for three cosmetic wins.
+- **Checks can be skipped honestly.** A check that depends on a file you haven't configured reports *skipped*, not *passed* — otherwise an unconfigured machine scores 100% by testing nothing.
+
 - **The baseline only moves on purpose.** `--accept` is a deliberate act after a human reads the run, and every promotion is written to an append-only ledger.
 
 ## The checks
@@ -42,7 +44,7 @@ The pattern that matters: assert the *property you care about* (dimensions, exit
 ```bash
 export AGENT_WORKSPACE=~/.openclaw/workspace
 export ASSETS_DIR=~/projects/linkedin-assets
-export SECRET_FILE=~/.openclaw/secrets/linkedin.json   # only if you check its mode
+export SECRET_FILE=~/.config/myapp/credentials.json   # the file whose mode you assert
 
 python3 run_eval.py            # score
 python3 gate.py                # keep or revert
