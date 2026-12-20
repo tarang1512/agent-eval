@@ -39,6 +39,10 @@ def c_creative_png():
 
 The pattern that matters: assert the *property you care about* (dimensions, exit code, HTTP status, file mode), never "the file exists". Existence checks pass when output is empty.
 
+## Requirements
+
+Python **3.10 or newer** (the harness uses `X | Y` type unions). On macOS the system `python3` is 3.9 — use `brew install python` and run with `python3.13` or newer.
+
 ## Setup
 
 ```bash

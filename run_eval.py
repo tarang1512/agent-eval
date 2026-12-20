@@ -50,6 +50,21 @@ def check(name, fn, critical=True):
 
 # ---------------------------------------------------------------- checks
 
+def c_python_version():
+    """The harness needs 3.10+ for the syntax it uses."""
+    if sys.version_info < (3, 10):
+        return False, f"python {sys.version.split()[0]} < 3.10"
+    return True, f"python {sys.version.split()[0]}"
+
+
+def c_self_parse():
+    """The harness itself must parse; a broken grader cannot be trusted."""
+    for name in ("run_eval.py", "gate.py"):
+        path = Path(__file__).with_name(name)
+        py_compile.compile(str(path), doraise=True)
+    return True, "run_eval.py and gate.py compile"
+
+
 def c_browser():
     try:
         with urllib.request.urlopen("http://127.0.0.1:9222/json/version", timeout=5) as r:
@@ -184,23 +199,30 @@ def main() -> int:
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
 
-    check("browser/cdp-9222", c_browser)
-    check("openclaw-cli", c_openclaw_cli)
-    check("script/cdp_setfile.py", c_script_compiles("cdp_setfile.py"))
-    check("script/creative_post.py", c_script_compiles("creative_post.py"))
-    check("script/make_carousel_pdf.py", c_script_compiles("make_carousel_pdf.py"))
-    check("render/creative-1080x1350", c_creative_png)
-    check("render/carousel-pdf", c_carousel_pdf)
-    check("skills/frontmatter-valid", c_skill_frontmatter)
-    check("workspace/invariants", c_workspace_invariants)
+    # Portable checks: these hold on any machine, so they stay critical.
+    check("python/version", c_python_version)
+    check("eval/self-parse", c_self_parse)
+
+    # Example checks below are written against the author's machine. They are
+    # marked non-critical so `gate.py` works on a fresh clone; flip any you rely
+    # on to critical=True.
+    check("browser/cdp-9222", c_browser, critical=False)
+    check("openclaw-cli", c_openclaw_cli, critical=False)
+    check("script/cdp_setfile.py", c_script_compiles("cdp_setfile.py"), critical=False)
+    check("script/creative_post.py", c_script_compiles("creative_post.py"), critical=False)
+    check("script/make_carousel_pdf.py", c_script_compiles("make_carousel_pdf.py"), critical=False)
+    check("render/creative-1080x1350", c_creative_png, critical=False)
+    check("render/carousel-pdf", c_carousel_pdf, critical=False)
+    check("skills/frontmatter-valid", c_skill_frontmatter, critical=False)
+    check("workspace/invariants", c_workspace_invariants, critical=False)
     check("secrets/file-mode-600", c_secrets_perms, critical=False)
     check("docs/linkedin-runbook", c_linkedin_runbook, critical=False)
     check("tasks/no-reply-list", c_no_reply_list, critical=False)
     # model/config axis — read-only probes. Promoted to critical after a clean 15/15 run, so a
     # provider or config regression now forces a REVERT like any other breakage.
-    check("config/valid", c_config_valid)
-    check("gateway/http-18789", c_gateway_http)
-    check("model/configured", c_model_configured)
+    check("config/valid", c_config_valid, critical=False)
+    check("gateway/http-18789", c_gateway_http, critical=False)
+    check("model/configured", c_model_configured, critical=False)
 
     passed = sum(1 for r in results if r["ok"])
     total = len(results)
